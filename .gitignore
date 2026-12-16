@@ -1,0 +1,47 @@
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.mypy_cache/
+htmlcov/
+.coverage
+coverage.xml
+*.log
+staticfiles/
+
+# Private assessment data (CSV, geocoding artifacts, recorded routes)
+data/
+
+# All project Markdown/docs except root README (local notes, phases, screenshots, Postman)
+docs/
+
+# Node / frontend artifacts
+node_modules/
+frontend/dist/
+frontend/node_modules/
+tests/node_modules/
+test-results/
+playwright-report/
+blob-report/
+
+# Benchmark and run output
+var/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+*~

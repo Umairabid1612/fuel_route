@@ -1,0 +1,167 @@
+{
+  "feasible": true,
+  "start": { "lat": 32.78, "lon": -96.8, "source": "coordinates", "label": "Start" },
+  "finish": { "lat": 33.2, "lon": -96.6, "source": "coordinates", "label": "Finish" },
+  "route": {
+    "distance_m": 321868.8,
+    "duration_s": 12600,
+    "mode": "truck",
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [-96.8, 32.78],
+        [-96.72, 32.95],
+        [-96.66, 33.08],
+        [-96.6, 33.2]
+      ]
+    },
+    "provider": "geoapify",
+    "source": "fixture",
+    "reconciliation_warning": null,
+    "endpoint_snapping": {
+      "start_snap_m": 12,
+      "finish_snap_m": 18,
+      "fail_threshold_m": 5000,
+      "report_threshold_m": 250,
+      "significant_snap": false
+    }
+  },
+  "candidates": {
+    "corridor_m": 1609.34,
+    "count": 3,
+    "physical_locations": 3,
+    "ambiguous_locations": 0,
+    "unresolved_station_ids": ["UNRESOLVED-1"],
+    "stations": [
+      {
+        "opis_id": "TEST-LOW",
+        "name": "Fixture Stop North",
+        "address": "1 Test Road",
+        "city": "Testville",
+        "state": "TX",
+        "coordinates": { "lat": 32.95, "lon": -96.72 },
+        "median_price_usd_per_gallon": "3.00",
+        "min_price_usd_per_gallon": "3.00",
+        "max_price_usd_per_gallon": "3.00",
+        "price_observation_count": 2,
+        "distinct_price_count": 1,
+        "price_ambiguous": false,
+        "chainage_m": 90000,
+        "lateral_m": 200,
+        "estimated_detour_m": 400,
+        "detour_method": "lateral_x2",
+        "detour_verified": false,
+        "projection_ambiguous": false,
+        "location_source": "fixture",
+        "match_method": "test",
+        "matcher_version": "test"
+      },
+      {
+        "opis_id": "TEST-MID",
+        "name": "Fixture Stop Mid",
+        "address": "2 Test Road",
+        "city": "Testville",
+        "state": "TX",
+        "coordinates": { "lat": 33.02, "lon": -96.69 },
+        "median_price_usd_per_gallon": "3.40",
+        "price_observation_count": 1,
+        "price_ambiguous": false,
+        "estimated_detour_m": 600,
+        "detour_verified": false,
+        "location_source": "fixture",
+        "match_method": "test"
+      },
+      {
+        "opis_id": "TEST-HIGH",
+        "name": "Fixture Stop High",
+        "address": "3 Test Road",
+        "city": "Testville",
+        "state": "TX",
+        "coordinates": { "lat": 33.12, "lon": -96.64 },
+        "median_price_usd_per_gallon": "4.10",
+        "price_observation_count": 4,
+        "price_ambiguous": true,
+        "estimated_detour_m": 900,
+        "detour_verified": false,
+        "location_source": "fixture",
+        "match_method": "test"
+      }
+    ]
+  },
+  "fuel_plan": {
+    "model": "estimated_detour",
+    "includes_detours": true,
+    "feasible": true,
+    "route_distance_mi": "200",
+    "detour_miles": "0",
+    "driving_miles": "200",
+    "starting_fuel_gallons": "50",
+    "fuel_consumed_gallons": "20",
+    "fuel_purchased_gallons": "12",
+    "remaining_fuel_gallons": "42",
+    "reserve_gallons": "0",
+    "total_purchase_expenditure_usd": "36.00",
+    "total_purchase_expenditure_usd_exact": "36.00",
+    "starting_fuel_consumed_gallons": "20",
+    "initial_fuel_consumed_cost_usd": null
+  },
+  "optimized_stops": [
+    {
+      "stop_number": 1,
+      "station_id": "TEST-LOW",
+      "location_id": "loc-1",
+      "encounter": 0,
+      "coordinates": { "lat": 32.95, "lon": -96.72 },
+      "chainage_mi": "120",
+      "price_usd_per_gallon": "3.00",
+      "gallons_purchased": "12",
+      "purchase_cost_usd": "36.00",
+      "route_miles_from_previous": "120",
+      "driving_miles_from_previous": "120",
+      "fuel_on_arrival_gallons": "38",
+      "fuel_on_departure_gallons": "50",
+      "station_name": "Fixture Stop North",
+      "station_address": "1 Test Road, Testville, TX"
+    }
+  ],
+  "comparison": {
+    "baseline_model": "baseline_fill",
+    "baseline_purchase_expenditure_usd": "48.00",
+    "comparable_savings_usd": "12.00",
+    "savings_note": "Same assumptions as the optimized plan.",
+    "reference_fixed_route_model": "fixed_route",
+    "fixed_route_feasible": true
+  },
+  "assumptions": {
+    "tank_capacity_gallons": "50",
+    "miles_per_gallon": "10",
+    "monetary_units": "USD",
+    "serialization_note": "Fixture for UI tests."
+  },
+  "metadata": {
+    "routing_provider": "geoapify",
+    "routing_profile": "truck",
+    "optimizer_methodology": "estimated_detour",
+    "optimizer_version": "detour_dp_greedy_v1",
+    "response_serializer_version": "v1",
+    "dataset_source_hash_prefix": "fixturehash000000",
+    "station_matcher_version": "test",
+    "detour_verification_status": "estimated_lateral_x2_not_road_verified",
+    "coverage": { "eligible_candidates": 3, "unresolved_in_corridor": 1 },
+    "limitations": [
+      "Prices are median estimates from the assessment CSV, not live retail.",
+      "Detours use 2× straight-line lateral offset, not verified road geometry."
+    ],
+    "external_calls": {
+      "http_attempts": 1,
+      "attempts_by_api": { "route": 1 },
+      "cache_hits_by_api": {},
+      "estimated_credits": 1,
+      "provider_ms": 12.5,
+      "cache_ms": 0.4
+    },
+    "timings_ms": { "route_ms": 12.5, "optimizer_ms": 3.25 }
+  },
+  "map_url": "http://127.0.0.1:8080/plan/fixturetokenfixturetoken",
+  "plan": { "id": "fixturetokenfixturetoken", "ttl_seconds": 1800, "persistent": false }
+}

@@ -1,0 +1,54 @@
+{
+  "feasible": false,
+  "start": { "lat": 40.71, "lon": -74.01, "source": "coordinates" },
+  "finish": { "lat": 34.05, "lon": -118.24, "source": "coordinates" },
+  "route": {
+    "distance_m": 4500000,
+    "duration_s": 160000,
+    "mode": "truck",
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [-74.01, 40.71],
+        [-96.0, 38.0],
+        [-118.24, 34.05]
+      ]
+    },
+    "provider": "geoapify",
+    "source": "fixture",
+    "reconciliation_warning": null,
+    "endpoint_snapping": { "significant_snap": false, "start_snap_m": 20, "finish_snap_m": 20 }
+  },
+  "candidates": {
+    "count": 0,
+    "stations": [],
+    "unresolved_station_ids": []
+  },
+  "fuel_plan": {
+    "model": "estimated_detour",
+    "feasible": false,
+    "reason": "cannot_reach_first_station",
+    "message": "Starting fuel cannot reach the first fueling location.",
+    "reachable_mi": "50",
+    "blocked_at_mi": "50"
+  },
+  "optimized_stops": [],
+  "comparison": {
+    "baseline_purchase_expenditure_usd": null,
+    "comparable_savings_usd": null,
+    "savings_note": null
+  },
+  "assumptions": { "tank_capacity_gallons": "50", "miles_per_gallon": "10" },
+  "metadata": {
+    "detour_verification_status": "estimated_lateral_x2_not_road_verified",
+    "coverage": { "eligible_candidates": 0, "unresolved_in_corridor": 0 },
+    "limitations": ["Detours use 2× straight-line lateral offset, not verified road geometry."],
+    "external_calls": { "http_attempts": 1, "attempts_by_api": { "route": 1 }, "cache_hits_by_api": {}, "estimated_credits": 1 },
+    "timings_ms": { "optimizer_ms": 1.1 }
+  },
+  "error": {
+    "code": "fuel_plan_infeasible",
+    "message": "Starting fuel cannot reach the first fueling location.",
+    "reason": "cannot_reach_first_station"
+  }
+}

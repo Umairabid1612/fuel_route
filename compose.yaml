@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fuelroute}
+      POSTGRES_USER: ${POSTGRES_USER:-fuelroute}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fuelroute}
+    volumes:
+      - fuelroute_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - internal
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      WAIT_FOR_DB: "1"
+    volumes:
+      - ./data:/app/data:ro
+    ports:
+      - "${WEB_PORT:-8001}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      - web
+    networks:
+      - internal
+
+volumes:
+  fuelroute_pgdata:
+
+networks:
+  internal:
+    driver: bridge

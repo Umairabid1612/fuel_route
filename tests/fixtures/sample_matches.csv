@@ -1,0 +1,4 @@
+opis_id,name,address,city,state,status,method,reason,candidates,source,source_ref,source_name,source_address,source_city,lat,lon,place_distance_km,matcher_version,matched_at
+101,PILOT TRAVEL CENTERS #1,100 Main St,Omaha,NE,accepted,brand_store_number_city,unique_exact_store_number_in_locality,1,atp:test:pilot,1,Pilot,100 MAIN,Omaha,41.250000,-96.000000,1.00,test-0.1,2026-01-01T00:00:00+00:00
+102,LOVES #10,200 Hwy,Austin,TX,accepted,brand_store_number_city,unique_exact_store_number_in_locality,1,atp:test:loves,10,Loves,200 HWY,Austin,30.250000,-97.750000,2.00,test-0.1,2026-01-01T00:00:00+00:00
+104,PILOT TRAVEL CENTERS #2,300 Main St,Omaha,NE,ambiguous,brand_store_number_city,store_number_conflict,2,,,,,,,,,test-0.1,2026-01-01T00:00:00+00:00
