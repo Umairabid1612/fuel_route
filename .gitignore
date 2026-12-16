@@ -20,8 +20,8 @@ coverage.xml
 *.log
 staticfiles/
 
-# Private assessment data (CSV, geocoding artifacts, recorded routes)
-data/
+# Private assessment data (CSV, geocoding artifacts, recorded routes) — repo root only
+/data/
 
 # All project Markdown/docs except root README (local notes, phases, screenshots, Postman)
 docs/
