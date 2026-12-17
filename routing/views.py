@@ -6,11 +6,28 @@ from django.conf import settings
 from django.db import connection
 from django.http import JsonResponse
 from django.views import View
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import (
+    OpenApiExample,
+    OpenApiParameter,
+    OpenApiResponse,
+    PolymorphicProxySerializer,
+    extend_schema,
+)
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from routing.openapi_schemas import (
+    OPTIMIZE_INFEASIBLE_EXAMPLE,
+    OPTIMIZE_SUCCESS_EXAMPLE,
+    PLAN_EXPIRED_EXAMPLE,
+    ROUTING_ERROR_EXAMPLE,
+    OptimizeTripInfeasibleDocSerializer,
+    OptimizeTripRequestDocSerializer,
+    OptimizeTripSuccessDocSerializer,
+    PlanExpiredDocSerializer,
+    RoutingErrorDocSerializer,
+)
 from routing.serializers import OptimizeTripSerializer
 from routing.services.errors import InvalidParameter, RoutingError
 from routing.services.geoapify import CallStats
@@ -67,9 +84,87 @@ class OptimizeRouteView(APIView):
     _trip_timings: dict | None = None
 
     @extend_schema(
-        request=OptimizeTripSerializer,
-        responses={200: dict, 422: dict, 400: dict, 502: dict, 503: dict, 504: dict},
+        request=OptimizeTripRequestDocSerializer,
+        responses={
+            200: OpenApiResponse(
+                response=OptimizeTripSuccessDocSerializer,
+                description="Feasible fuel plan on the fixed truck route.",
+            ),
+            422: OpenApiResponse(
+                response=PolymorphicProxySerializer(
+                    component_name="OptimizeTrip422",
+                    serializers=[
+                        OptimizeTripInfeasibleDocSerializer,
+                        RoutingErrorDocSerializer,
+                    ],
+                    resource_type_field_name=None,
+                ),
+                description=(
+                    "Fuel plan infeasible (full trip payload) or routing/location rejected "
+                    "after validation (compact `error` body)."
+                ),
+            ),
+            400: OpenApiResponse(
+                response=RoutingErrorDocSerializer,
+                description="Invalid JSON or parameter bounds (no provider calls).",
+            ),
+            502: OpenApiResponse(
+                response=RoutingErrorDocSerializer,
+                description="Provider returned a malformed response.",
+            ),
+            503: OpenApiResponse(
+                response=RoutingErrorDocSerializer,
+                description="Provider unavailable, quota exceeded, or HTTP call budget exhausted.",
+            ),
+            504: OpenApiResponse(
+                response=RoutingErrorDocSerializer,
+                description="Provider or routing deadline exceeded.",
+            ),
+        },
         summary="Optimize fuel stops along a truck route",
+        description=(
+            "Builds a Geoapify truck route, loads priced corridor stations, and returns a "
+            "detour-aware purchase plan. Gallon fields use exact rational strings; USD purchase "
+            "fields use decimal strings with cent rounding — see `assumptions.serialization_note`."
+        ),
+        examples=[
+            OpenApiExample(
+                "Coordinates (Dallas → Austin)",
+                value={
+                    "start": {"lat": 32.7767, "lon": -96.797},
+                    "finish": {"lat": 30.2672, "lon": -97.7431},
+                    "initial_fuel_gallons": 50,
+                },
+                request_only=True,
+            ),
+            OpenApiExample(
+                "Addresses (Chicago → Dallas)",
+                value={
+                    "start": "Chicago, IL",
+                    "finish": "Dallas, TX",
+                    "initial_fuel_gallons": 37.5,
+                },
+                request_only=True,
+            ),
+            OpenApiExample(
+                "Feasible plan (compact)",
+                value=OPTIMIZE_SUCCESS_EXAMPLE,
+                response_only=True,
+                status_codes=["200"],
+            ),
+            OpenApiExample(
+                "Infeasible fuel plan",
+                value=OPTIMIZE_INFEASIBLE_EXAMPLE,
+                response_only=True,
+                status_codes=["422"],
+            ),
+            OpenApiExample(
+                "Validation error",
+                value=ROUTING_ERROR_EXAMPLE,
+                response_only=True,
+                status_codes=["400"],
+            ),
+        ],
     )
     def post(self, request, *args, **kwargs):
         serializer = OptimizeTripSerializer(data=request.data)
@@ -123,7 +218,40 @@ class SharedTripView(APIView):
     authentication_classes: list = []
     permission_classes: list = []
 
-    @extend_schema(summary="Fetch a short-lived cached trip without recomputing it")
+    @extend_schema(
+        summary="Fetch a short-lived cached trip without recomputing it",
+        description=(
+            "Returns the exact JSON previously produced by `POST /api/v1/routes/optimize/` "
+            "(including `map_url` and `plan` when present). Does not call Geoapify or the optimizer."
+        ),
+        parameters=[
+            OpenApiParameter(
+                name="token",
+                type=str,
+                location=OpenApiParameter.PATH,
+                description="Opaque `plan.id` from an optimize response or `/plan/<token>` URL.",
+            ),
+        ],
+        responses={
+            200: OpenApiResponse(
+                response=OptimizeTripSuccessDocSerializer,
+                description="Cached trip still within TTL.",
+                examples=[
+                    OpenApiExample(
+                        "Cached optimize payload",
+                        value=OPTIMIZE_SUCCESS_EXAMPLE,
+                    ),
+                ],
+            ),
+            404: OpenApiResponse(
+                response=PlanExpiredDocSerializer,
+                description="Unknown or expired share token.",
+                examples=[
+                    OpenApiExample("Expired plan link", value=PLAN_EXPIRED_EXAMPLE),
+                ],
+            ),
+        },
+    )
     def get(self, request, token: str, *args, **kwargs):
         body = load_shared_trip(token)
         if body is None:
